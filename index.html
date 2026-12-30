@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prisme : le profil de vos intelligences</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1fb;--card:#fff;--ink:#1c2146;--a:#5b3df5;--b:#e8a317}
+@media(prefers-color-scheme:dark){:root{--bg:#141732;--card:#20244a;--ink:#eef0ff;--a:#9c88ff;--b:#ffc14d}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:24px 16px}
+h1,h2{font-family:Georgia,serif;line-height:1.2}
+section{background:var(--card);border-radius:14px;padding:22px;border-top:6px solid;border-image:linear-gradient(90deg,#e5484d,#e8a317,#30a46c,#3b82f6,#8e4ec6) 1}
+button,input{font:inherit;color:inherit;background:transparent;border:2px solid var(--a);border-radius:9px;padding:11px 14px;margin:5px 0;cursor:pointer}
+.o{display:block;width:100%;text-align:left}.go{background:var(--a);color:var(--card)}
+.g{display:inline-grid;grid-template-columns:repeat(3,18px);gap:2px}.g i{height:18px;border:1px solid #8886}.g i.on{background:var(--a)}
+.bar{height:10px;background:var(--b);border-radius:5px}.top{display:flex;justify-content:space-between;font-size:14px}
+small,a{opacity:.85;color:inherit}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rail{position:relative;height:30px;border:2px solid var(--a);border-radius:9px;margin-bottom:8px}.rail i{position:absolute;left:45%;width:10%;height:100%;background:#30a46c66}.rail b{position:absolute;width:4px;height:100%;background:var(--b)}
+</style></head><body><main><h1>Prisme : quelle forme d’intelligence domine chez vous ?</h1><section id="s"></section></main>
+<script>
+const D={l:'Logico-mathématique',v:'Verbale et culture',s:'Visuo-spatiale',m:'Mémoire et attention',k:'Kinesthésique (coordination)',z:'Musicale',e:'Émotionnelle et sociale',i:'Intrapersonnelle',n:'Naturaliste'};
+const g=x=>'<span class="g">'+[...x].map(c=>`<i class="${c=='1'?'on':''}"></i>`).join('')+'</span>';
+const rot=(x,k)=>k?rot([6,3,0,7,4,1,8,5,2].map(j=>x[j]).join(''),k-1):x;
+const mir=x=>[2,1,0,5,4,3,8,7,6].map(j=>x[j]).join('');
+const Q=[];
+// Question à choix : la première réponse est la bonne
+const q=(d,t,o,x={})=>Q.push({d,t,o:o.split('|'),...x});
+q('l','2, 6, 12, 20, 30, … ?','42|40|36|44');
+q('l','3, 4, 7, 11, 18, … ?','29|25|27|31');
+q('l','Une batte et une balle coûtent 1,10 €. La batte coûte 1 € de plus que la balle. Prix de la balle ?','0,05 €|0,10 €|0,15 €|1 €');
+q('l','Des nénuphars doublent chaque jour et couvrent le lac en 48 jours. Quand en couvraient-ils la moitié ?','Jour 47|Jour 24|Jour 36|Jour 46');
+q('l','Cartes visibles : E, K, 4, 7. Règle : « voyelle d’un côté, donc nombre pair de l’autre ». Lesquelles retourner pour la vérifier ?','E et 7|E et 4|E seule|E, 4 et 7');
+q('v','Oiseau est à nid ce qu’abeille est à…','ruche|miel|fleur|essaim');
+q('v','Trouvez l’intrus.','Prudent|Courageux|Intrépide|Téméraire');
+q('v','Que veut dire « prolixe » ?','Bavard|Généreux|Rapide|Fertile');
+q('v','Énigme : plus on m’en enlève, plus je grandis.','Un trou|Une ombre|L’âge|Une dette');
+q('v','Qui a peint La Nuit étoilée ?','Van Gogh|Monet|Munch|Cézanne');
+for(const [f,k] of [['011110010',1],['100100110',2]]){const m=mir(f);
+q('s','Quelle figure est celle-ci simplement tournée (sans effet miroir) ?<br>'+g(f),[rot(f,k),m,rot(m,1),rot(m,k==1?2:3)].map(g).join('|'))}
+q('s','Un cube peint est découpé en 27 petits cubes. Combien ont exactement 2 faces peintes ?','12|8|6|18');
+q('s','Une feuille est pliée en deux, puis encore en deux. On perce un trou loin des plis. Combien de trous une fois dépliée ?','4|2|3|8');
+for(const [n,r] of [['58314',0],['7294618',0],['40729',1]])
+q('m',r?'Retapez ces chiffres <b>à l’envers</b>.':'Retapez ces chiffres dans l’ordre.','',{mem:n,ans:r?[...n].reverse().join(''):n});
+const A=(t,o,a)=>q('z',t,o,{a});
+A('Quel son est le plus aigu ?','Le second|Le premier',[[440,.6],[0,.3],[452,.6]]);
+const mel=x=>x.map(f=>[f,.35]);
+A('Les deux mélodies sont-elles identiques ?','Différentes|Identiques',[...mel([262,330,392,330]),[0,.5],...mel([262,330,370,330])]);
+A('Les deux mélodies sont-elles identiques ?','Identiques|Différentes',[...mel([392,349,440,294,330]),[0,.5],...mel([392,349,440,294,330])]);
+const R=x=>x.flatMap(d=>[[330,d],[0,.08]]);
+A('Les deux rythmes sont-ils identiques ?','Différents|Identiques',[...R([.4,.15,.15,.4]),[0,.6],...R([.4,.15,.4,.15])]);
+const W=[1,.3,.1,0];
+q('e','Une amie dit « ça va » mais a les larmes aux yeux.','Dire que vous l’avez remarqué et proposer d’en parler, sans forcer|Changer de sujet pour la distraire|Insister jusqu’à ce qu’elle parle|La croire et passer à autre chose',{w:W});
+q('e','Un collègue présente votre idée comme la sienne.','Lui en parler en privé, calmement, faits à l’appui|Attendre et noter si cela se reproduit|Le reprendre sèchement devant tous|Ne plus jamais partager d’idées',{w:W});
+q('e','Un proche vient de rater un examen important.','L’écouter et reconnaître sa déception|Proposer tout de suite un plan de révision|Raconter votre propre échec|Lui dire que ce n’est rien',{w:W});
+for(const t of ['Je sais nommer précisément ce que je ressens.','Je connais bien mes forces et mes limites.','Je comprends pourquoi je réagis comme je le fais.'])
+q('i',t,'Tout à fait|Plutôt|Moyennement|Peu|Pas du tout',{w:[.85,.65,.45,.2,0],fix:1});
+q('n','Lequel est un mammifère ?','La chauve-souris|Le manchot|Le requin|L’autruche');
+q('n','Quel conifère perd ses aiguilles en hiver ?','Le mélèze|Le sapin|L’épicéa|Le cèdre');
+q('n','Quel nuage annonce souvent un orage ?','Cumulonimbus|Cirrus|Stratus|Cirrocumulus');
+q('n','Lequel n’est pas un insecte ?','L’araignée|La fourmi|La coccinelle|La puce');
+q('x','Un tramway va écraser cinq personnes. Un levier le dévie vers une voie où il en tuera une. Que faites-vous ?','Je tire le levier|Je ne touche à rien',{fix:1});
+q('x','Mentir à un ami pour lui éviter une grande peine ?','Oui, si cela le protège|Non, la vérité lui est due',{fix:1});
+q('x','Un proche risque de mourir faute d’un médicament bien trop cher pour vous. Le pharmacien refuse tout arrangement. Volez-vous le médicament ?','Oui, sa vie passe avant tout|Non, je ne vole pas',{fix:1});
+q('x','Vous avez promis de garder un secret, mais le révéler éviterait à un autre ami une grave erreur. Que faites-vous ?','Je le révèle pour le protéger|Je tiens ma promesse',{fix:1});
+q('l','5 machines fabriquent 5 objets en 5 minutes. Combien de temps faut-il à 100 machines pour 100 objets ?','5 minutes|100 minutes|20 minutes|1 minute');
+q('l','⚫⚫⚫ pèsent comme 🔺. 🔺🔺 pèsent comme 🟦. Combien de ⚫ pour équilibrer 🟦 ?','6|5|4|9');
+q('l','Détective : Alice dit « c’est Bruno ». Bruno dit « ce n’est pas moi ». Chloé dit « ce n’est pas moi ». Une seule personne dit vrai. Qui est coupable ?','Chloé|Alice|Bruno|Impossible à savoir');
+q('v','Langue inventée : « mi ka » = chat noir, « mi lo » = chat blanc, « su ka » = chien noir. Comment dit-on « chien blanc » ?','su lo|lo su|mi su|ka lo');
+q('v','Quel proverbe se cache ici ? 🪨 🔄 🚫 🌿','Pierre qui roule n’amasse pas mousse|Petit à petit, l’oiseau fait son nid|Il n’y a pas de fumée sans feu|Après la pluie, le beau temps');
+q('v','Quelle est la capitale de l’Australie ?','Canberra|Sydney|Melbourne|Perth');
+q('v','En quelle année l’être humain a-t-il marché sur la Lune pour la première fois ?','1969|1961|1972|1957');
+q('s','Dans un miroir, une horloge à aiguilles semble indiquer 3 h. Quelle heure est-il ?','9 h|3 h|6 h|12 h');
+q('s','Vous marchez vers le nord. Vous tournez à droite, encore à droite, puis à gauche. Vers où allez-vous ?','Est|Sud|Ouest|Nord');
+q('s','Quelle grille venez-vous de voir ?',['101010011','101010110','101011010','100110011'].map(g).join('|'),{flash:g('101010011'),ms:2500});
+for(const[mot,c,ok,o]of[['ROUGE','#3b82f6','Bleu','Rouge|Vert|Jaune'],['JAUNE','#30a46c','Vert','Jaune|Bleu|Rouge']])
+q('m',`Choisissez la <b>couleur de l’encre</b>, pas le mot : <span style="color:${c};font-size:34px">${mot}</span>`,ok+'|'+o);
+q('m','Quelle suite venez-vous de voir ?','🍎🔑🐢⚽🌙|🍎🐢🔑⚽🌙|🍎🔑🐢🌙⚽|🔑🍎🐢⚽🌙',{flash:'<h2>🍎🔑🐢⚽🌙</h2>'});
+q('m','Combien de « E » dans : LE PETIT CHEVAL DE MANEGE ?','6|4|5|7');
+A('Laquelle des deux suites sonne la plus joyeuse ?','La première|La seconde',[[262,.3],[330,.3],[392,.6],[0,.5],[262,.3],[311,.3],[392,.6]]);
+A('Combien de bips entendez-vous ?','7|5|6|8',Array(7).fill([[500,.12],[0,.18]]).flat());
+q('e','Un ami répond sèchement « fais comme tu veux ». Que comprenez-vous d’abord ?','Il est sans doute contrarié|Il me laisse libre, rien de plus|Il plaisante|Le sujet est clos pour de bon',{w:[1,.3,0,.2]});
+q('e','À table, une personne du groupe reste silencieuse et à l’écart.','Lui poser une question simple pour l’inclure|La laisser, sans y penser|Lui demander devant tous pourquoi elle boude|Parler plus fort pour animer',{w:W});
+q('i','Après un échec, que faites-vous le plus souvent ?','Je cherche ce qui dépendait de moi|J’en parle sans trop analyser|Je passe vite à autre chose|Je blâme les circonstances',{w:[.85,.55,.35,.15]});
+q('n','Qu’est-ce qui provoque principalement les marées ?','La Lune|Le vent|La rotation des bateaux|La température de l’eau');
+q('n','Comment estime-t-on l’âge d’un arbre coupé ?','En comptant ses cernes|En mesurant son écorce|En pesant ses racines|En comptant ses branches');
+q('n','Combien d’oiseaux y avait-il dans la forêt ?','4|3|5|6',{flash:'<h2>🐦🌳🦊🐦🌲🐿️🌳🐦🌲🐦</h2>',ms:3500});
+q('k','Touchez le bouton dès qu’il devient vert.','',{jeu:'react'});
+q('k','Arrêtez le curseur au centre de la zone verte.','',{jeu:'cible'});
+q('k','Sans regarder de montre, appuyez sur Stop après exactement 5 secondes.','',{jeu:'horloge'});
+q('k','Touchez les chiffres de 1 à 9, dans l’ordre, le plus vite possible.','',{jeu:'piste'});
+let tm2;const me=[];
+const norm=v=>v.normalize('NFD').replace(/[^a-z0-9]/gi,'').toLowerCase();
+const melange=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+for(const x of Q)if(x.mem){x.flash=`<h2>${[...x.mem].join(' ')}</h2>`;x.ms=x.mem.length*800}
+melange(Q);
+const MOT=melange(['LANTERNE','PARAPLUIE','BOUSSOLE','GIRAFE','VOLCAN'])[0];
+Q.unshift({d:'w',t:`Retenez ce mot, il vous sera demandé tout à la fin :<h2>${MOT}</h2>`,o:['J’ai retenu le mot'],fix:1},
+{d:'a',t:'De 1 à 10, comment classez-vous votre intelligence ?',o:'1|2|3|4|5|6|7|8|9|10'.split('|'),fix:1,row:1},
+{d:'a',t:'Pensez-vous être au-dessus de la moyenne française ?',o:['Oui','Non'],fix:1});
+Q.push({d:'m',t:'Quel était le mot à retenir du tout début ?',ans:norm(MOT)});
+const G={
+react(z){z.innerHTML='<button class="o">Attendez le vert…</button>';const b=z.firstChild;let go=0;const w=setTimeout(()=>{go=Date.now();b.textContent='Touchez !';b.style.background='#30a46c'},1500+Math.random()*2500);b.onclick=()=>{clearTimeout(w);const d=Date.now()-go;next(!go?0:d<400?1:d<550?.7:d<800?.4:.2)}},
+cible(z){z.innerHTML='<div class="rail"><i></i><b></b></div><button class="o">Stop</button>';const b=z.querySelector('b'),s=Date.now();let x=0;tm2=setInterval(()=>{const u=(Date.now()-s)/12%200;x=u>100?200-u:u;b.style.left=x+'%'},16);z.lastChild.onclick=()=>next(Math.max(0,1-Math.abs(x-50)/30))},
+horloge(z){z.innerHTML='<button class="o">Stop</button>';const s=Date.now();z.firstChild.onclick=()=>next(Math.max(0,1-Math.abs((Date.now()-s)/1000-5)/2.5))},
+piste(z){z.className='pad';let k=1;const s=Date.now();for(const v of melange([1,2,3,4,5,6,7,8,9])){const b=document.createElement('button');b.textContent=v;b.onclick=()=>{if(v!=k)return;b.disabled=true;b.style.opacity=.3;if(++k>9){const d=(Date.now()-s)/1000;next(d<6?1:d<9?.7:d<13?.4:.2)}};z.append(b)}}};
+// Personnalités : QI rapportés ou estimés, rarement vérifiés
+const P={l:[['Richard Feynman',125,'score scolaire qu’il a rapporté'],['Albert Einstein',160,'estimation, jamais testé']],
+v:[['John F. Kennedy',119,'dossier scolaire rapporté'],['Goethe',180,'estimation de Cox, 1926']],
+s:[['Garry Kasparov',135,'test du Spiegel, 1987'],['Léonard de Vinci',170,'estimation de Cox, 1926']],
+m:[['Kim Peek',87,'mémoire prodigieuse, score rapporté'],['Judit Polgár',170,'chiffre rapporté, non vérifié']],
+z:[['Beethoven',135,'estimation de Cox, 1926'],['Mozart',155,'estimation de Cox, 1926']],
+e:[['George Washington',125,'estimation de Cox, 1926'],['Abraham Lincoln',140,'estimation de Cox, 1926']],
+i:[['Jean-Jacques Rousseau',125,'estimation de Cox, 1926'],['René Descartes',170,'estimation de Cox, 1926']],
+k:[['Arnold Schwarzenegger',135,'chiffre qui circule, non vérifié'],['Michel-Ange',160,'estimation rétrospective, très incertaine']],
+n:[['Charles Darwin',135,'estimation de Cox, 1926'],['Alexander von Humboldt',170,'estimation de Cox, 1926']]};
+const S=document.getElementById('s');let n=0,t0,tm,R_=[],dil=[];
+S.innerHTML=`<p>${Q.length} épreuves, environ 15 minutes. Le temps est mesuré : répondez sans vous presser ni traîner. Activez le son, et pas de calculatrice.</p><p><small>Jeu d’exploration, pas un test de QI étalonné.</small></p><button class="go" onclick="show()">Commencer le test</button>`;
+let ctx;
+function play(a){ctx=ctx||new AudioContext();ctx.resume();let t=ctx.currentTime+.05;for(const[f,d]of a){if(f){const o=ctx.createOscillator(),v=ctx.createGain();o.frequency.value=f;v.gain.setValueAtTime(.2,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+d)}t+=d}}
+function show(){clearInterval(tm);clearInterval(tm2);if(n>=Q.length)return end();const c=Q[n];
+S.innerHTML=`<div class="top"><span>Épreuve ${n+1} sur ${Q.length}</span><span id="c"></span></div><p><b>${c.t}</b></p><div id="z"></div>`;
+const z=document.getElementById('z');
+const run=()=>{t0=Date.now();z.innerHTML='';if(c.jeu)return G[c.jeu](z);
+tm=setInterval(()=>document.getElementById('c').textContent=Math.floor((Date.now()-t0)/1000)+' s',500);
+if(c.ans){z.innerHTML=`<input id="r" autocomplete="off" inputmode="${c.mem?'numeric':'text'}" aria-label="Votre réponse"> <button id="ok">Valider</button>`;document.getElementById('ok').onclick=()=>next(+(norm(document.getElementById('r').value)==c.ans));return}
+if(c.a){const b=document.createElement('button');b.textContent='▶ Écouter';b.onclick=()=>play(c.a);z.append(b)}
+const o=c.o.map((x,k)=>[x,k]);if(!c.fix)melange(o);
+for(const[x,k]of o){const b=document.createElement('button');b.className=c.row?'':'o';b.innerHTML=x;b.onclick=()=>next(c.w?c.w[k]:+(k==0),k);z.append(b,' ')}};
+if(c.flash){z.innerHTML=c.flash;setTimeout(run,c.ms||3000)}else run()}
+function next(score,k){const c=Q[n];if(c.d=='x')dil.push(k);else if(c.d=='a')me.push(c.o[k]);else if(c.d!='w')R_.push({d:c.d,p:score,t:(Date.now()-t0)/1000});n++;show()}
+function end(){clearInterval(tm);
+const r=Object.keys(D).map(d=>{const a=R_.filter(x=>x.d==d);return{d,p:a.reduce((s,x)=>s+x.p,0)/a.length,t:a.reduce((s,x)=>s+x.t,0)/a.length}});
+const cog=R_.filter(x=>'lvsm'.includes(x.d)),p=cog.reduce((s,x)=>s+x.p,0)/cog.length,fast=cog.filter(x=>x.p&&x.t<20).length/cog.length;
+const qi=Math.round(64+60*p+8*fast);
+r.sort((a,b)=>b.p-a.p||a.t-b.t);const best=r[0],low=r[r.length-1];
+const h=P[best.d].reduce((a,b)=>Math.abs(b[1]-qi)<Math.abs(a[1]-qi)?b:a);
+const k0=dil.filter(x=>x==0).length;
+const style=k0>=3?'plutôt conséquentialiste : vous pesez les résultats':k0<=1?'plutôt attaché aux principes':'nuancé, selon la situation';
+S.innerHTML=`<h2>QI estimé : ${qi}</h2><p>Intelligence la plus présente : <b>${D[best.d]}</b><br>La moins présente dans ce test : <b>${D[low.d]}</b></p>
+<p>Personnalité la plus proche : <b>${h[0]}</b>, QI d’environ ${h[1]} (${h[2]}). Comparaison pour le plaisir.</p><p>Style face aux dilemmes : ${style}.</p><p>Vous vous donniez ${me[0]}/10 et ${me[1]=='Oui'?'pensiez':'ne pensiez pas'} dépasser la moyenne française (100 par convention). Ce test vous place ${qi>105?'au-dessus':qi<95?'en dessous':'dans la moyenne'}.</p><p>Mot du début (${MOT}) : ${R_[R_.length-1].p?'retrouvé':'oublié'}.</p>
+${r.map(x=>`<div class="top"><span>${D[x.d]}</span><span>${Math.round(x.p*100)} % en ${Math.round(x.t)} s par épreuve</span></div><div class="bar" style="width:${x.p*100}%"></div>`).join('')}
+<h2>Sur quoi cela s’appuie</h2><p><small>Les formes d’intelligence s’inspirent de H. Gardner (Frames of Mind, 1983), théorie populaire mais <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10493274">peu étayée empiriquement</a>. La psychométrie actuelle utilise surtout le modèle CHC. Épreuves inspirées de Wason (logique), Frederick, 2005 (réflexion), Shepard et Metzler, 1971 (rotation), l’empan de chiffres des échelles de Wechsler, Seashore, 1919 (musique), Stroop, 1935 (attention), le Trail Making Test (parcours de chiffres), Salovey et Mayer, 1990 (émotions). Les épreuves sont courtes et non étalonnées : le QI et le classement restent approximatifs. L’intrapersonnel repose sur votre propre avis. Seul un psychologue peut mesurer un QI.</small></p>
+<button class="go" onclick="location.reload()">Recommencer</button>`}
+</script></body></html>
